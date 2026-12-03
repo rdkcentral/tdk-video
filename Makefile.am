@@ -16,8 +16,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ##########################################################################
-SUBDIRS = $(SUBDIR_DEFAULT) $(SUBDIR_HYBRID) $(SUBDIR_CLIENT) $(PLUGIN_SRC) $(SUBDIR_CLIENT_XI3V2) $(SUBDIR_CLIENT_XID) $(SUBDIR_XG1V3) $(SUBDIR_XI5) \
-$(SUBDIR_CLIENT_XI5)
+ACLOCAL_AMFLAGS = -I cfg
+
+SUBDIRS = $(SUBDIR_DEFAULT)
 DIST_SUBDIRS =
 
 distcleancheck_listfiles = *-libtool

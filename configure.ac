@@ -19,16 +19,14 @@
 dnl                                               -*- Autoconf -*-
 dnl Process this file with autoconf to produce a configure script.
 
-dnl AC_PREREQ([2.69])
-AC_INIT(tdk, 1.0, praveensnair@tataelxsi.co.in,tdk)
-AC_CONFIG_SRCDIR([agent/src/agentmain.cpp])
-AM_CONFIG_HEADER(cfg/config.h)
-AC_CONFIG_MACRO_DIR([cfg])
+AC_PREREQ([2.69])
+AC_INIT([tdk-video], [1.0])
+AC_CONFIG_SRCDIR([MediaPipelineTests_stub/src/MediaPipelineSuite.cpp])
+AC_CONFIG_HEADERS([cfg/config.h])
+AC_CONFIG_MACRO_DIRS([cfg])
 AC_CONFIG_AUX_DIR([cfg])
 AM_INIT_AUTOMAKE([foreign no-dist-gzip dist-bzip2 subdir-objects 1.9])
 LT_INIT
-
-dnl subdirectories.
 
 dnl Checks for programs.
 AC_PROG_CXX
@@ -38,569 +36,110 @@ AC_PROG_LN_S
 AC_PROG_CPP
 AC_PROG_CXXCPP
 
-dnl use pretty build output with automake >= 1.11
-m4_ifdef([AM_SILENT_RULES],[AM_SILENT_RULES([yes])],
+dnl Use pretty build output with Automake >= 1.11.
+m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])],
   [AM_DEFAULT_VERBOSITY=1
-   AC_SUBST(AM_DEFAULT_VERBOSITY)])
+   AC_SUBST([AM_DEFAULT_VERBOSITY])])
 
-
-dnl **********************************
-dnl checks for dependencies
-dnl **********************************
-AC_HEADER_STDC
-
-dnl Checks for header files.
+dnl Checks for dependencies and platform features.
 AC_CHECK_HEADERS([limits.h memory.h stdlib.h string.h sys/socket.h unistd.h])
-
-dnl Checks for typedefs, structures, and compiler characteristics.
-dnl AC_CHECK_HEADER_STDBOOL
 AC_TYPE_UINT8_T
-
-dnl Checks for library functions.
 AC_FUNC_MALLOC
 AC_CHECK_FUNCS([memset strdup strerror])
 
 COPTS="-DDEBUG_LEVEL_TRACE"
 AM_CXXFLAGS="$AM_CXXFLAGS -DDEBUG_LEVEL_TRACE"
-AGENT_FLAGS=" "
-CONFIG_PREFIX="/etc/"
-DVRMGR_FLAGS=" "
-RDK_VERSION="RDK2DOT0"
-TDKINTEGRATION_FLAGS=" "
-TDKINTEGRATION_HYBRID_LIBS=" "
-MEDIAFRAMEWORK_HYBRID_LIBS=" "
-QAM_LIBS=" "
-SF_LIBS=" "
-TDK_GST_LIBS=" "
-HEADLESS=" "
-SUBDIR_HYBRID=" "
-SUBDIR_CLIENT=" "
-SUBDIR_DEFAULT=" "
-SM_STUB_CFLAG_HYBRID=" "
-BLUETOOTH_LIBS=" "
-MFRHAL_LIBS=" "
-HAVE_EGL=" "
-TDKGRAPHICS=" "
-
-AC_ARG_ENABLE([hybrid],
-        AS_HELP_STRING([--enable-hybrid],[enable hybrid build]),
-        [
-          case "${enableval}" in
-             yes) HYBRID=true
-                  SUBDIR_HYBRID=" "
-                  AGENT_FLAGS=" -DPORT_FORWARD";;
-           no) HYBRID=false ;;
-          *) AC_MSG_ERROR([bad value ${enableval} for --enable-hybrid ]) ;;
-           esac
-           ],
-         [echo "hybrid build is enable"])
-AM_CONDITIONAL([HYBRID], [test x$HYBRID = xtrue])
-
-AC_ARG_ENABLE([qemux86hyb],
-        AS_HELP_STRING([--enable-qemux86hyb],[enable qemux86hyb build]),
-        [
-          case "${enableval}" in
-             yes) qemux86hyb=true
-                  TDKINTEGRATION_HYBRID_LIBS="-ldvrmgr -lqamsrc -ltrm -ltrh"
-                  MEDIAFRAMEWORK_HYBRID_LIBS="";;
-           no) qemux86hyb=false ;;
-          *) AC_MSG_ERROR([bad value ${enableval} for --enable-qemux86hyb ]) ;;
-           esac
-           ],
-         [echo "emulator hybrid build is enable"])
-AM_CONDITIONAL([QEMUX86HYB], [test x$qemux86hyb = xtrue])
-
-AC_ARG_ENABLE([client],
-        AS_HELP_STRING([--enable-client],[enable client build]),
-        [
-          case "${enableval}" in
-             yes) CLIENT=true
-                  SUBDIR_CLIENT=" ";;
-           no) CLIENT=false ;;
-          *) AC_MSG_ERROR([bad value ${enableval} for --enable-client ]) ;;
-           esac
-           ],
-         [echo "client build is enable"])
-AM_CONDITIONAL([CLIENT], [test x$CLIENT = xtrue])
-
-AC_ARG_ENABLE([quemux86mc],
-        AS_HELP_STRING([--enable-qemux86mc],[enable quemux86mc build]),
-        [
-          case "${enableval}" in
-             yes) QEMUX86MC=true
-                  SUBDIR_CLIENT="TR069_stub";;
-           no) QEMUX86MC=false ;;
-          *) AC_MSG_ERROR([bad value ${enableval} for --enable-client ]) ;;
-           esac
-           ],
-         [echo "client build is enable"])
-AM_CONDITIONAL([QEMUX86MC], [test x$QEMUX86MC = xtrue])
-
-
-AC_ARG_ENABLE([trm],
-         AS_HELP_STRING([--enable-trm],[enable trm (default is no)]),
-         [
-           case "${enableval}" in
-              yes) TRM=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" TRM_stub "],
-                          [echo trm enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" TRM_stub "],
-                          [echo trm enabled in Client]) ;;
-             no) TRM=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-trm ]) ;;
-             esac
-            ],
-           [echo "trm component is not enabled"])
-AM_CONDITIONAL([trm], [test x$trm = xtrue])
-
-AC_ARG_ENABLE([dtcp],
-         AS_HELP_STRING([--enable-dtcp],[enable dtcp (default is no)]),
-         [
-           case "${enableval}" in
-              yes) DTCP=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" DTCP_stub "],
-                          [echo dtcp enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" DTCP_stub "],
-                          [echo dtcp enabled in Client]) ;;
-             no) DTCP=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-dtcp ]) ;;
-             esac
-            ],
-           [echo "dtcp component is not enabled"])
-AM_CONDITIONAL([dtcp], [test x$dtcp = xtrue])
-
-AC_ARG_ENABLE([snmp],
-         AS_HELP_STRING([--enable-snmp],[enable snmp (default is no)]),
-         [
-           case "${enableval}" in
-              yes) SNMP=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" SNMP_stub "],
-                          [echo snmp enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" SNMP_stub "],
-                          [echo snmp enabled in Client]) ;;
-             no) SNMP=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-snmp ]) ;;
-             esac
-            ],
-           [echo "snmp component is not enabled"])
-AM_CONDITIONAL([snmp], [test x$snmp = xtrue])
-
-AC_ARG_ENABLE([tr69],
-         AS_HELP_STRING([--enable-tr69],[enable tr69 (default is no)]),
-         [
-           case "${enableval}" in
-              yes) TR069=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" TR069_stub "],
-                          [echo tr69 enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" TR069_stub "],
-                          [echo tr69 enabled in Client]) ;;
-             no) TR069=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-tr69 ]) ;;
-             esac
-            ],
-           [echo "tr69 component is not enabled"])
-AM_CONDITIONAL([tr69], [test x$tr69 = xtrue])
-
-AC_ARG_ENABLE([audiocapturemgr],
-         AS_HELP_STRING([--enable-audiocapturemgr],[enable audiocapturemgr (default is no)]),
-         [
-           case "${enableval}" in
-              yes) AUDIOCAPTUREMGR=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" AudioCaptureMgr_stub"],
-                          [echo box type not specified]) ;;
-             no) AUDIOCAPTUREMGR=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-audiocapturemgr ]) ;;
-             esac
-            ],
-           [echo "audiocapturemgr component is not enabled"])
-AM_CONDITIONAL([AUDIOCAPTUREMGR], [test x$AUDIOCAPTUREMGR = xtrue])
-
-AC_ARG_ENABLE([usbctrl],
-         AS_HELP_STRING([--enable-usbctrl],[enable usbctrl (default is no)]),
-         [
-           case "${enableval}" in
-              yes) USBCTRL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" USBCtrl_stub"],
-                          [echo box type not specified]) ;;
-             no) USBCTRL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-usbctrl ]) ;;
-             esac
-            ],
-           [echo "usbctrl component is not enabled"])
-AM_CONDITIONAL([USBCTRL], [test x$USBCTRL = xtrue])
-
-AC_ARG_ENABLE([dtcp],
-         AS_HELP_STRING([--enable-dtcp],[enable dtcp (default is no)]),
-         [
-           case "${enableval}" in
-              yes) DTCP=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" DTCP_stub"],
-                          [echo box type not specified]) ;;
-             no) DTCP=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-dtcp ]) ;;
-             esac
-            ],
-           [echo "dtcp component is not enabled"])
-AM_CONDITIONAL([DTCP], [test x$DTCP = xtrue])
-
-AC_ARG_ENABLE([mocahal],
-         AS_HELP_STRING([--enable-mocahal],[enable mocahal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) MOCAHAL=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" MocaHal_stub"],
-                          [echo box type not specified]) ;;
-             no) MOCAHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-mocahal ]) ;;
-             esac
-            ],
-           [echo "mocahal component is not enabled"])
-AM_CONDITIONAL([MOCAHAL], [test x$MOCAHAL = xtrue])
-
-AC_ARG_ENABLE([bluetooth],
-         AS_HELP_STRING([--enable-bluetooth],[enable bluetooth (default is no)]),
-         [
-           case "${enableval}" in
-              yes) BLUETOOTH=true
-                   BLUETOOTH_LIBS+=" -lBTMgr"
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" Bluetooth_stub "],
-                          [echo Bluetooth enabled in Hybrid])        
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" Bluetooth_stub "],
-                          [echo Bluetooth enabled in Client]) ;;
-             no) BLUETOOTH=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-bluetooth ]) ;;
-             esac
-            ],
-           [echo "bluetooth component is not enabled"])
-AM_CONDITIONAL([BLUETOOTH], [test x$BLUETOOTH = xtrue])
-
-AC_ARG_ENABLE([xupnp],
-         AS_HELP_STRING([--enable-xupnp],[enable xupnp (default is no)]),
-         [
-           case "${enableval}" in
-              yes) XUPNP=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" XUPNP_stub "],
-                          [echo Xupnp enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" XUPNP_stub "],
-                          [echo Xupnp enabled in Client]) ;;
-             no) XUPNP=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --disable-xupnp ]) ;;
-             esac
-            ],
-           [echo "xupnp component is not enabled"])
-AM_CONDITIONAL([XUPNP], [test x$XUPNP = xtrue])
+SUBDIR_DEFAULT=""
+TDKGRAPHICS=false
+HAVE_EGL=false
 
 AC_ARG_ENABLE([defaultComponents],
-         AS_HELP_STRING([--enable-defaultComponents],[enable defaultComponents (default is no)]),
-         [
-           case "${enableval}" in
-              yes) DefaultComponents=true
-                   SUBDIR_DEFAULT=" agent IARMBUS_stub DS_stub RDKLogger_stub AAMP_stub MediaPipelineTests_stub Apparmor_Stub SystemUtil_stub DSHal_stub ";;
-             no) DefaultComponents=false
-                   SUBDIR_DEFAULT="  agent IARMBUS_stub DSHal_stub MediaPipelineTests_stub SystemUtil_stub AAMP_stub DS_stub "
-                   SUBDIR_HYBRID=" "
-                   SUBDIR_CLIENT=" ";;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-defaultComponents ]) ;;
-             esac
-            ],
-           [echo "defaultComponents component is not enabled"])
-AM_CONDITIONAL([defaultComponents], [test x$defaultComponents = xtrue])
-
-
-AC_ARG_ENABLE([storagemanager],
-         AS_HELP_STRING([--enable-storagemanager],[enable storagemanager (default is no)]),
-         [
-           case "${enableval}" in
-              yes) STORAGEMGR=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" StorageMgr_stub"],
-                          [echo box type not specified]) ;;
-             no) STORAGEMGR=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-storagemanager ]) ;;
-             esac
-            ],
-           [echo "storagemanager component is not enabled"])
-AM_CONDITIONAL([STORAGEMGR], [test x$STORAGEMGR = xtrue])
-
-AC_ARG_ENABLE([mediautils],
-         AS_HELP_STRING([--enable-mediautils],[enable mediautils (default is no)]),
-         [
-           case "${enableval}" in
-              yes) MEDIAUTILS=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" MediaUtils_stub"],
-                          [echo box type not specified]) ;;
-             no) MEDIAUTILS=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-mediautils ]) ;;
-             esac
-            ],
-           [echo "mediautils component is not enabled"])
-AM_CONDITIONAL([MEDIAUTILS], [test x$MEDIAUTILS = xtrue])
-
-AC_ARG_ENABLE([netsrvmgr],
-         AS_HELP_STRING([--enable-netsrvmgr],[enable netsrvmgr (default is no)]),
-         [
-           case "${enableval}" in
-              yes) NetSrvMgr=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" NetSrvMgr_stub "],
-                          [echo netsrvmgr enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" NetSrvMgr_stub "],
-                          [echo netsrvmgr enabled in Client]) ;;
-             no) NetSrvMgr=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-netsrvmgr ]) ;;
-             esac
-            ],
-           [echo "netsrvmgr component is not enabled"])
-AM_CONDITIONAL([netsrvmgr], [test x$netsrvmgr = xtrue])
-
-AC_ARG_ENABLE([rdkfwupdater],
-         AS_HELP_STRING([--enable-rdkfwupdater],[enable rdkfwupdater (default is no)]),
-         [
-           case "${enableval}" in
-              yes) rdkfwupdater=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" RDK_fwupdater_stub "],
-                          [echo rdkfwupdater enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" RDK_fwupdater_stub "],
-                          [echo rdkfwupdater enabled in Client]) ;;
-             no) rdkfwupdater=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-rdkfwupdater ]) ;;
-             esac
-            ],
-           [echo "rdkfwupdater component is not enabled"])
-AM_CONDITIONAL([rdkfwupdater], [test x$rdkfwupdater = xtrue])
-
-AM_CONDITIONAL([HAVE_EGL], [test x$HAVE_EGL = xtrue])
-
-AC_ARG_ENABLE([tdkgraphics],
-         AS_HELP_STRING([--enable-tdkgraphics],[enable tdkgraphics (default is no)]),
-         [
-           case "${enableval}" in
-              yes) TDKGRAPHICS=true ;;
-             no) TDKGRAPHICS=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-tdkgraphics ]) ;;
-             esac
-            ],
-           [echo "TDK Graphics is not enabled"])
-AM_CONDITIONAL([TDKGRAPHICS], [test x$TDKGRAPHICS = xtrue])
-
-AC_ARG_ENABLE([wifihal],
-         AS_HELP_STRING([--enable-wifihal],[enable wifihal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) WIFIHAL=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" WIFIHAL_stub"],
-                          [echo box type not specified]) ;;
-             no) WIFIHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-wifihal ]) ;;
-             esac
-            ],
-           [echo "wifihal component is not enabled"])
-AM_CONDITIONAL([WIFIHAL], [test x$WIFIHAL = xtrue])
-
-AC_ARG_ENABLE([deepsleephal],
-         AS_HELP_STRING([--enable-deepsleephal],[enable deepsleephal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) DEEPSLEEPHAL=true
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" DeepSleepHal_stub "],
-                          [echo box type not specified]) ;;
-             no) DEEPSLEEPHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-deepsleephal ]) ;;
-             esac
-            ],
-           [echo "deepsleephal component is not enabled"])
-AM_CONDITIONAL([DEEPSLEEPHAL], [test x$DEEPSLEEPHAL = xtrue])
-
-AC_ARG_ENABLE([powermgrhal],
-         AS_HELP_STRING([--enable-powermgrhal],[enable powermgrhal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) POWERMGRHAL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" PowerMgrHal_stub "],
-                          [echo PowerMgrHal enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" PowerMgrHal_stub "],
-                          [echo PowerMgrHal enabled in Client]) ;;
-             no) POWERMGRHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-powermgrhal ]) ;;
-             esac
-            ],
-           [echo "powermgrhal component is not enabled"])
-AM_CONDITIONAL([POWERMGRHAL], [test x$POWERMGRHAL = xtrue])
-
-AC_ARG_ENABLE([hdmicechal],
-         AS_HELP_STRING([--enable-hdmicechal],[enable hdmicechal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) HDMICECHAL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" HdmicecHal_stub "],
-                          [echo HdmicecHal enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" HdmicecHal_stub "],
-                          [echo HdmicecHal enabled in Client]) ;;
-             no) HDMICECHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-hdmicechal ]) ;;
-             esac
-            ],
-           [echo "hdmicechal component is not enabled"])
-AM_CONDITIONAL([HDMICECHAL], [test x$HDMICECHAL = xtrue])
-
-AC_ARG_ENABLE([westeroshal],
-         AS_HELP_STRING([--enable-westeroshal],[enable westeroshal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) WESTEROSHAL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" WesterosHal_stub "],
-                          [echo WesterosHal enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" WesterosHal_stub "],
-                          [echo WesterosHal enabled in Client]) ;;
-             no) WESTEROSHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-westeroshal ]) ;;
-             esac
-            ],
-           [echo "westeroshal component is not enabled"])
-AM_CONDITIONAL([WESTEROSHAL], [test x$WESTEROSHAL = xtrue])
-
-AC_ARG_ENABLE([bluetoothhal],
-         AS_HELP_STRING([--enable-bluetoothhal],[enable bluetoothhal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) BLUETOOTHHAL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" BluetoothHal_stub "],
-                          [echo BluetoothHal enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" BluetoothHal_stub "],
-                          [echo BluetoothHal enabled in Client]) ;;
-             no) BLUETOOTHHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-bluetoothhal ]) ;;
-             esac
-            ],
-           [echo "bluetoothhal component is not enabled"])
-AM_CONDITIONAL([BLUETOOTHHAL], [test x$BLUETOOTHHAL = xtrue])
-
-
-AC_ARG_ENABLE([mfrhal],
-         AS_HELP_STRING([--enable-mfrhal],[enable mfrhal (default is no)]),
-         [
-           case "${enableval}" in
-              yes) MFRHAL=true
-                   AS_IF([test x$HYBRID = xtrue], [SUBDIR_HYBRID+=" MfrHal_stub "],
-                          [echo MfrHal enabled in Hybrid])
-                   AS_IF([test x$CLIENT = xtrue], [SUBDIR_CLIENT+=" MfrHal_stub "],
-                          [echo MfrHal enabled in Client]) ;;
-             no) MFRHAL=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-mfrhal ]) ;;
-             esac
-            ],
-           [echo "mfrhal component is not enabled"])
-AM_CONDITIONAL([MFRHAL], [test x$MFRHAL = xtrue])
+  AS_HELP_STRING([--enable-defaultComponents], [build the video and graphics test suites]),
+  [case "${enableval}" in
+     yes) SUBDIR_DEFAULT="MediaPipelineTests_stub Graphics_TestApplications" ;;
+     no) SUBDIR_DEFAULT="" ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-defaultComponents]) ;;
+   esac],
+  [AC_MSG_NOTICE([default test suites are not enabled])])
 
 AC_ARG_ENABLE([npvsPackage],
-         AS_HELP_STRING([--enable-npvsPackage],[enable npvsPackage (default is no)]),
-         [
-           case "${enableval}" in
-              yes) npvspackage=true
-                   SUBDIR_DEFAULT=" MediaPipelineTests_stub Graphics_TestApplications "
-                   SUBDIR_HYBRID=" "
-                   SUBDIR_CLIENT=" ";;
-             no) npvsPackage=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-npvsPackage ]) ;;
-             esac
-            ],
-           [echo "npvsPackage component is not enabled"])
-AM_CONDITIONAL([npvsPackage], [test x$npvsPackage = xtrue])
+  AS_HELP_STRING([--enable-npvsPackage], [build the video and graphics test suites]),
+  [case "${enableval}" in
+     yes) SUBDIR_DEFAULT="MediaPipelineTests_stub Graphics_TestApplications" ;;
+     no) SUBDIR_DEFAULT="" ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-npvsPackage]) ;;
+   esac],
+  [])
 
 AC_ARG_ENABLE([graphicstestapps],
-         AS_HELP_STRING([--enable-graphicstestapps],[enable graphicstestapps (default is no)]),
+  AS_HELP_STRING([--enable-graphicstestapps], [build graphics test applications]),
+  [case "${enableval}" in
+     yes) SUBDIR_DEFAULT="${SUBDIR_DEFAULT} Graphics_TestApplications" ;;
+     no) ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-graphicstestapps]) ;;
+   esac],
+  [])
+
+AC_ARG_ENABLE([tdkgraphics],
+  AS_HELP_STRING([--enable-tdkgraphics], [link against TDK graphics libraries]),
+  [case "${enableval}" in
+     yes) TDKGRAPHICS=true ;;
+     no) TDKGRAPHICS=false ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-tdkgraphics]) ;;
+   esac],
+  [AC_MSG_NOTICE([TDK graphics libraries are not enabled])])
+
+AM_CONDITIONAL([TDKGRAPHICS], [test "x$TDKGRAPHICS" = "xtrue"])
+AM_CONDITIONAL([HAVE_EGL], [test "x$HAVE_EGL" = "xtrue"])
+
+AC_ARG_ENABLE([firebolt-native],
+         AS_HELP_STRING([--enable-firebolt-native],[enable firebolt-native live API tests (default is no)]),
          [
            case "${enableval}" in
-              yes) graphicstestapps=true
-		   SUBDIR_DEFAULT+=" Graphics_TestApplications ";;
-             no) graphicstestapps=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-graphicstestapps ]) ;;
+                  yes) firebolt_native=true
+                    SUBDIR_DEFAULT="${SUBDIR_DEFAULT} Firebolt_Native " ;;
+             no) firebolt_native=false ;;
+            *) AC_MSG_ERROR([bad value ${enableval} for --enable-firebolt-native ]) ;;
              esac
             ],
-           [echo "graphicstestapps is not enabled"])
-AM_CONDITIONAL([graphicstestapps], [test x$graphicstestapps = xtrue])
+           [echo "firebolt-native is not enabled"])
+AM_CONDITIONAL([FIREBOLT_NATIVE], [test x$firebolt_native = xtrue])
 
 AC_ARG_ENABLE([trace],
-              AS_HELP_STRING([--enable-trace],[enable trace (default is no)]),
-              [
-                      case "${enableval}" in
-                 yes) COPTS="$COPTS -DDEBUG_LEVEL_TRACE"
-                      echo "DEBUG_LOG_LEVEL : TRACE";;
-                 no)  AC_MSG_ERROR([trace is disabled]) ;;
-                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-trace]) ;;
-                       esac
-                  ],
-                  )
+  AS_HELP_STRING([--enable-trace], [enable trace logging]),
+  [case "${enableval}" in
+     yes) COPTS="$COPTS -DDEBUG_LEVEL_TRACE" ;;
+     no) AC_MSG_ERROR([trace logging cannot be disabled]) ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-trace]) ;;
+   esac],
+  [])
 
 AC_ARG_ENABLE([log],
-              AS_HELP_STRING([--enable-log],[enable log (default is no)]),
-              [
-                      case "${enableval}" in
-                 yes) COPTS="$COPTS -DDEBUG_LEVEL_LOG"
-                      echo "DEBUG_LOG_LEVEL : LOG";;
-                 no)  AC_MSG_ERROR([log is disabled]) ;;
-                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-log]) ;;
-                       esac
-                  ],
-                  )
+  AS_HELP_STRING([--enable-log], [enable log-level logging]),
+  [case "${enableval}" in
+     yes) COPTS="$COPTS -DDEBUG_LEVEL_LOG" ;;
+     no) AC_MSG_ERROR([log-level logging cannot be disabled]) ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-log]) ;;
+   esac],
+  [])
 
 AC_ARG_ENABLE([errorlog],
-              AS_HELP_STRING([--enable-errorlog],[enable errorlog (default is no)]),
-              [
-                      case "${enableval}" in
-                 yes) COPTS="$COPTS -DDEBUG_LEVEL_ERROR"
-                      echo "DEBUG_LOG_LEVEL : ERROR";;
-                 no)  AC_MSG_ERROR([errorlog is disabled]) ;;
-                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-errorlog]) ;;
-                       esac
-                  ],
-                  )
+  AS_HELP_STRING([--enable-errorlog], [enable error-level logging]),
+  [case "${enableval}" in
+     yes) COPTS="$COPTS -DDEBUG_LEVEL_ERROR" ;;
+     no) AC_MSG_ERROR([error-level logging cannot be disabled]) ;;
+     *) AC_MSG_ERROR([bad value ${enableval} for --enable-errorlog]) ;;
+   esac],
+  [])
 
+AC_SUBST([COPTS])
+AC_SUBST([SUBDIR_DEFAULT])
+AC_SUBST([TDKGRAPHICS])
+AC_SUBST([HAVE_EGL])
 
-AC_SUBST(COPTS)
-AC_SUBST(AGENT_FLAGS)
-AC_SUBST(DVRMGR_FLAGS)
-AC_SUBST(CONFIG_PREFIX)
-AC_SUBST(RDK_VERSION)
-AC_SUBST(QAM_LIBS)
-AC_SUBST(SF_LIBS)
-AC_SUBST(TDK_GST_LIBS)
-AC_SUBST(SUBDIR_HYBRID)
-AC_SUBST(SUBDIR_CLIENT)
-AC_SUBST(SUBDIR_DEFAULT)
-AC_SUBST(SM_STUB_CFLAG_HYBRID)
-AC_SUBST(BLUETOOTH_LIBS)
-AC_SUBST(MFRHAL_LIBS)
-AC_SUBST(HAVE_EGL)
-AC_SUBST(TDKGRAPHICS)
 AC_CONFIG_FILES([Makefile
-         cfg/Makefile
-         agent/Makefile
-         IARMBUS_stub/Makefile
-         DS_stub/Makefile
-         RDKLogger_stub/Makefile
-	 NetSrvMgr_stub/Makefile
-         TR069_stub/Makefile
-         TRM_stub/Makefile
-         XUPNP_stub/Makefile
-         DTCP_stub/Makefile
-         SNMP_stub/Makefile
-         MocaHal_stub/Makefile
-         Bluetooth_stub/Makefile
-	 AAMP_stub/Makefile
-         BluetoothHal_stub/Makefile
-         MfrHal_stub/Makefile
-         MediaPipelineTests_stub/Makefile
-	 Apparmor_Stub/Makefile
-	 AudioCaptureMgr_stub/Makefile
-	 USBCtrl_stub/Makefile
-	 SystemUtil_stub/Makefile
-	 DSHal_stub/Makefile
-         DeepSleepHal_stub/Makefile
-         PowerMgrHal_stub/Makefile
-         HdmicecHal_stub/Makefile
-	 WIFIHAL_stub/Makefile
-	 StorageMgr_stub/Makefile
-	 WesterosHal_stub/Makefile
-         RDK_fwupdater_stub/Makefile
-         Graphics_TestApplications/Makefile
-	 MediaUtils_stub/Makefile])
+  cfg/Makefile
+  MediaPipelineTests_stub/Makefile
+  Firebolt_Native/Makefile
+  Graphics_TestApplications/Makefile])
 AC_OUTPUT
