@@ -21,11 +21,10 @@ ACLOCAL_AMFLAGS = -Im4 --install
 AM_CPPFLAGS = -g -Wall -std=c++0x -DGCC4_XXX \
               -fPIC ${COPTS} $(GST_CFLAGS) $(GST_CHECK_CFLAGS) -DUSE_GST1 $(MEDIAPIPELINE_FLAGS)
 
-AM_CXXFLAGS = -I${PKG_CONFIG_SYSROOT_DIR}$(includedir) \
-              -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/glib-2.0 \
+AM_CXXFLAGS = -I${PKG_CONFIG_SYSROOT_DIR}/usr/include \
+              -I${PKG_CONFIG_SYSROOT_DIR}/usr/include/glib-2.0 \
               -I${PKG_CONFIG_SYSROOT_DIR}/usr/lib/glib-2.0/include \
-              -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/gstreamer-1.0 \
-              -I${top_srcdir}/../agent/include
+              -I${PKG_CONFIG_SYSROOT_DIR}/usr/include/gstreamer-1.0
 
 
 bin_PROGRAMS = tdk_mediapipelinetests
