@@ -92,19 +92,6 @@ AC_ARG_ENABLE([tdkgraphics],
 AM_CONDITIONAL([TDKGRAPHICS], [test "x$TDKGRAPHICS" = "xtrue"])
 AM_CONDITIONAL([HAVE_EGL], [test "x$HAVE_EGL" = "xtrue"])
 
-AC_ARG_ENABLE([firebolt-native],
-         AS_HELP_STRING([--enable-firebolt-native],[enable firebolt-native live API tests (default is no)]),
-         [
-           case "${enableval}" in
-                  yes) firebolt_native=true
-                    SUBDIR_DEFAULT="${SUBDIR_DEFAULT} Firebolt_Native " ;;
-             no) firebolt_native=false ;;
-            *) AC_MSG_ERROR([bad value ${enableval} for --enable-firebolt-native ]) ;;
-             esac
-            ],
-           [echo "firebolt-native is not enabled"])
-AM_CONDITIONAL([FIREBOLT_NATIVE], [test x$firebolt_native = xtrue])
-
 AC_ARG_ENABLE([trace],
   AS_HELP_STRING([--enable-trace], [enable trace logging]),
   [case "${enableval}" in
@@ -140,6 +127,5 @@ AC_SUBST([HAVE_EGL])
 AC_CONFIG_FILES([Makefile
   cfg/Makefile
   MediaPipelineTests_stub/Makefile
-  Firebolt_Native/Makefile
   Graphics_TestApplications/Makefile])
 AC_OUTPUT
